@@ -274,29 +274,29 @@ class Tank {
 
     if (this.isPlayer) {
       let dx = 0, dy = 0;
-      if (keys['ArrowUp'] || keys['w']) { this.dir = 0; dy = -this.speed; }
-      else if (keys['ArrowDown'] || keys['s']) { this.dir = 2; dy = this.speed; }
-      else if (keys['ArrowLeft'] || keys['a']) { this.dir = 3; dx = -this.speed; }
-      else if (keys['ArrowRight'] || keys['d']) { this.dir = 1; dx = this.speed; }
-      else return;
+      let moving = false;
+      if (keys['ArrowUp'] || keys['w']) { this.dir = 0; dy = -this.speed; moving = true; }
+      else if (keys['ArrowDown'] || keys['s']) { this.dir = 2; dy = this.speed; moving = true; }
+      else if (keys['ArrowLeft'] || keys['a']) { this.dir = 3; dx = -this.speed; moving = true; }
+      else if (keys['ArrowRight'] || keys['d']) { this.dir = 1; dx = this.speed; moving = true; }
 
-      if (!this.collidesMap(dx, 0)) this.x += dx;
-      if (!this.collidesMap(0, dy)) this.y += dy;
+      if (moving) {
+        if (!this.collidesMap(dx, 0)) this.x += dx;
+        if (!this.collidesMap(0, dy)) this.y += dy;
 
-      // Clamp
-      this.x = Math.max(this.size / 2, Math.min(W - this.size / 2, this.x));
-      this.y = Math.max(this.size / 2, Math.min(H - this.size / 2, this.y));
+        this.x = Math.max(this.size / 2, Math.min(W - this.size / 2, this.x));
+        this.y = Math.max(this.size / 2, Math.min(H - this.size / 2, this.y));
 
-      // Collide with enemies
-      for (const e of enemies) {
-        if (e.alive && this.collidesTank(e)) {
-          if (!this.collidesMap(dx, 0)) this.x -= dx;
-          if (!this.collidesMap(0, dy)) this.y -= dy;
-          break;
+        for (const e of enemies) {
+          if (e.alive && this.collidesTank(e)) {
+            if (!this.collidesMap(dx, 0)) this.x -= dx;
+            if (!this.collidesMap(0, dy)) this.y -= dy;
+            break;
+          }
         }
       }
 
-      // Shoot
+      // Shoot (independent of movement)
       if ((keys[' '] || keys['Space']) && Date.now() - lastShot > shotCooldown && this.shootCooldown <= 0) {
         this.shoot(bullets);
         lastShot = Date.now();
